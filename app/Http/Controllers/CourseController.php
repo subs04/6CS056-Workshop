@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
@@ -12,13 +14,37 @@ class CourseController extends Controller
     // Administrators can see all courses.
     public function index()
     {
-        $user = auth()->user();
+        /** @var User $user */
+        $user = Auth::user();
 
         $courses = $user->role === 'admin'
             ? Course::latest()->get()
             : $user->courses()->latest()->get();
 
         return view('course.list', compact('courses'));
+    }
+
+    // Search courses using Fetch API.
+    public function search(Request $request)
+    {
+        // Get the search term.
+        $search = $request->input('search', '');
+
+        // Get the logged-in user.
+        /** @var User $user */
+        $user = Auth::user();
+
+        // Admins can search all courses.
+        // Normal users can search only their own courses.
+        $courses = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        // Search courses by name.
+        $courses->where('name', 'like', '%' . $search . '%');
+
+        // Return matching courses as JSON.
+        return response()->json($courses->get());
     }
 
     // Display the create course form.
