@@ -1,32 +1,52 @@
-<nav class="navbar">
+<nav class="w-full bg-gray-900 text-white shadow-md">
 
-    <div>
-        <a href="/" class="brand">
-            Training Institute
-        </a>
-    </div>
+    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
 
-    <div class="navbar-links">
+        <!-- Brand -->
+        <div>
+            <a href="/"
+               class="text-xl font-bold tracking-wide text-white hover:text-blue-300 transition-colors">
+                Training Institute
+            </a>
+        </div>
 
-        @guest
-            <a href="/register">Register</a>
-            <a href="/login">Login</a>
-        @endguest
+        <!-- Navigation Links -->
+        <div class="flex flex-col gap-3 text-sm font-medium sm:flex-row sm:items-center sm:gap-6">
 
-        @auth
-            <a href="/courses">Courses</a>
-            <a href="/students">Students</a>
+            @guest
+                <a href="/register"
+                   class="text-gray-200 hover:text-blue-300 transition-colors">
+                    Register
+                </a>
 
-            <form action="{{ route('logout') }}"
-                  method="POST"
-                  class="inline-form">
-                @csrf
+                <a href="/login"
+                   class="text-gray-200 hover:text-blue-300 transition-colors">
+                    Login
+                </a>
+            @endguest
 
-                <button type="submit" class="logout-btn">
-                    Log Out
-                </button>
-            </form>
-        @endauth
+            @auth
+                <a href="/courses"
+                   class="text-gray-200 hover:text-blue-300 transition-colors {{ request()->is('courses*') ? 'text-blue-300' : '' }}">
+                    Courses
+                </a>
+
+                <a href="/students"
+                   class="text-gray-200 hover:text-blue-300 transition-colors {{ request()->is('students*') ? 'text-blue-300' : '' }}">
+                    Students
+                </a>
+
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+
+                    <button type="submit"
+                            class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition-colors">
+                        Log Out
+                    </button>
+                </form>
+            @endauth
+
+        </div>
 
     </div>
 

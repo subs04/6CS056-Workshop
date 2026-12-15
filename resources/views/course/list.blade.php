@@ -1,238 +1,248 @@
 <x-layouts.app title="Courses">
 
-    <h1>Courses</h1>
+    <div class="space-y-6">
 
-    {{-- Course Search --}}
-    <div class="form-group">
-        <label for="course-search">Search Courses</label>
+        {{-- Heading and Create Course Button --}}
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-        <input
-            type="search"
-            id="course-search"
-            placeholder="Search by course name..."
-        >
-    </div>
+            <h1 class="text-2xl font-bold text-gray-800">
+                Courses
+            </h1>
 
-    <a href="{{ route('courses.create') }}" class="btn">
-        Create Course
-    </a>
+            <a href="{{ route('courses.create') }}"
+               class="rounded-md bg-blue-600 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700">
+                Create Course
+            </a>
 
-    <table>
+        </div>
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Active</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        {{-- Search --}}
+        <div>
+            <input
+                type="search"
+                id="course-search"
+                placeholder="Search courses..."
+                class="w-full rounded-md border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            >
+        </div>
 
-        <tbody id="course-results">
+        {{-- Course Table --}}
+        <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
 
-            @forelse($courses as $course)
+            <table class="w-full text-left text-sm text-gray-700">
 
-                <tr>
-                    <td>{{ $course->id }}</td>
-                    <td>{{ $course->name }}</td>
-                    <td>{{ $course->duration }} weeks</td>
-                    <td>{{ number_format($course->fee, 2) }}</td>
-                    <td>{{ $course->difficulty }}</td>
-                    <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
+                <thead class="bg-gray-100 text-xs uppercase text-gray-600">
 
-                    <td>
-                        <a href="{{ route('courses.show', $course) }}">
-                            View
-                        </a>
+                    <tr>
+                        <th class="px-4 py-3">ID</th>
+                        <th class="px-4 py-3">Name</th>
+                        <th class="px-4 py-3">Description</th>
+                        <th class="px-4 py-3">Duration</th>
+                        <th class="px-4 py-3">Fee</th>
+                        <th class="px-4 py-3">Difficulty</th>
+                        <th class="px-4 py-3">Active</th>
+                        <th class="px-4 py-3">Actions</th>
+                    </tr>
 
-                        <a href="{{ route('courses.edit', $course) }}">
-                            Edit
-                        </a>
+                </thead>
 
-                        <x-delete-form :action="route('courses.destroy', $course)" />
-                    </td>
-                </tr>
+                <tbody id="course-results" class="divide-y divide-gray-200">
 
-            @empty
+                    @forelse($courses as $course)
 
-                <tr>
-                    <td colspan="7">No courses found.</td>
-                </tr>
+                        <tr data-course-row class="hover:bg-gray-50">
 
-            @endforelse
+                            <td class="px-4 py-4">
+                                {{ $course->id }}
+                            </td>
 
-        </tbody>
+                            <td class="px-4 py-4 font-medium text-gray-900">
+                                {{ $course->name }}
+                            </td>
 
-    </table>
+                            <td class="px-4 py-4">
+                                {{ $course->description }}
+                            </td>
 
-    <script>
+                            <td class="px-4 py-4">
+                                {{ $course->duration }}
+                            </td>
 
-        // Get the search input and course table.
-        const searchInput = document.querySelector('#course-search');
-        const courseResults = document.querySelector('#course-results');
+                            <td class="px-4 py-4">
+                                {{ $course->fee }}
+                            </td>
 
-        // AbortController variable.
-        let searchController = null;
+                            <td class="px-4 py-4">
+                                {{ $course->difficulty }}
+                            </td>
 
-        // Store the debounce timer.
-        let debounceTimer;
+                            <td class="px-4 py-4">
+                                {{ $course->is_active ? 'Yes' : 'No' }}
+                            </td>
 
-        // Search courses using Fetch API.
-        async function searchCourses(search) {
+                            {{-- Actions --}}
+                            <td class="whitespace-nowrap px-4 py-4">
 
-            // Abort the previous request if one exists.
-            if (searchController) {
-                searchController.abort();
-            }
+                                <div class="flex items-center gap-2">
 
-            // Create a new AbortController.
-            searchController = new AbortController();
+                                    <a href="{{ route('courses.show', $course) }}"
+                                       class="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
+                                        View
+                                    </a>
 
-            // Build URLSearchParams with the search term.
-            const params = new URLSearchParams({
-                search: search
-            });
+                                    <a href="{{ route('courses.edit', $course) }}"
+                                       class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">
+                                        Edit
+                                    </a>
 
-            try {
+                                    <x-delete-form :action="route('courses.destroy', $course)" />
 
-                // Send a Fetch request to the course search route.
-                const response = await fetch(
-                    `{{ route('courses.search') }}?${params.toString()}`,
-                    {
-                        signal: searchController.signal
-                    }
-                );
+                                </div>
 
-                // Check whether the response was successful.
-                if (!response.ok) {
-                    throw new Error('Failed to search courses.');
-                }
+                            </td>
 
-                // Convert the response into JSON.
-                const courses = await response.json();
-
-                // Clear the existing table rows.
-                courseResults.innerHTML = '';
-
-                // Display message if no courses are found.
-                if (courses.length === 0) {
-                    courseResults.innerHTML = `
-                        <tr>
-                            <td colspan="7">No courses found.</td>
                         </tr>
-                    `;
-                    return;
-                }
 
-                // Build a table row for each course.
-                courses.forEach(course => {
-                    courseResults.innerHTML += buildTableRow(course);
-                });
+                    @empty
 
-            } catch (error) {
-
-                // Ignore errors caused by an aborted request.
-                if (error.name === 'AbortError') {
-                    console.log('Previous search request was cancelled.');
-                } else {
-
-                    // Display other errors.
-                    console.error('Course search error:', error);
-
-                    courseResults.innerHTML = `
                         <tr>
-                            <td colspan="7">
-                                Unable to load courses. Please try again.
+                            <td colspan="8" class="px-4 py-6 text-center text-gray-500">
+                                No courses found.
                             </td>
                         </tr>
-                    `;
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {{-- Pagination --}}
+        <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
+
+            <p id="course-page-info" class="text-sm text-gray-600">
+                Showing courses
+            </p>
+
+            <div class="flex gap-2">
+
+                <button
+                    type="button"
+                    id="course-previous"
+                    class="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled>
+                    Previous
+                </button>
+
+                <button
+                    type="button"
+                    id="course-next"
+                    class="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {{-- Search and Pagination JavaScript --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const searchInput = document.getElementById('course-search');
+            const tableBody = document.getElementById('course-results');
+            const previousButton = document.getElementById('course-previous');
+            const nextButton = document.getElementById('course-next');
+            const pageInfo = document.getElementById('course-page-info');
+
+            const rows = Array.from(
+                tableBody.querySelectorAll('[data-course-row]')
+            );
+
+            const rowsPerPage = 5;
+
+            let currentPage = 1;
+            let filteredRows = [...rows];
+
+            function displayCourses() {
+
+                const totalPages = Math.max(
+                    1,
+                    Math.ceil(filteredRows.length / rowsPerPage)
+                );
+
+                if (currentPage > totalPages) {
+                    currentPage = totalPages;
                 }
+
+                rows.forEach(row => {
+                    row.style.display = 'none';
+                });
+
+                const start = (currentPage - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+
+                filteredRows.slice(start, end).forEach(row => {
+                    row.style.display = '';
+                });
+
+                if (filteredRows.length === 0) {
+                    pageInfo.textContent = 'No courses found.';
+                } else {
+                    pageInfo.textContent =
+                        `Showing ${start + 1} to ${Math.min(end, filteredRows.length)} of ${filteredRows.length} courses`;
+                }
+
+                previousButton.disabled = currentPage === 1;
+                nextButton.disabled = currentPage === totalPages;
             }
-        }
 
-        // Build an HTML table row for a course.
-        function buildTableRow(course) {
+            // Live Search
+            searchInput.addEventListener('input', function () {
 
-            const csrfToken = document.querySelector(
-                'meta[name="csrf-token"]'
-            )?.getAttribute('content');
+                const searchText = this.value.toLowerCase().trim();
 
-            // Escape text before inserting it into HTML.
-            const escapeHTML = (value) => {
-                return String(value ?? '').replace(/[&<>"']/g, char => ({
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#039;'
-                })[char]);
-            };
+                filteredRows = rows.filter(row =>
+                    row.textContent.toLowerCase().includes(searchText)
+                );
 
-            return `
-                <tr>
-                    <td>${escapeHTML(course.id)}</td>
-                    <td>${escapeHTML(course.name)}</td>
-                    <td>${escapeHTML(course.duration)} weeks</td>
-                    <td>${Number(course.fee).toFixed(2)}</td>
-                    <td>${escapeHTML(course.difficulty)}</td>
-                    <td>${course.is_active ? 'Yes' : 'No'}</td>
+                currentPage = 1;
+                displayCourses();
 
-                    <td>
-                        <a href="/courses/${encodeURIComponent(course.id)}">
-                            View
-                        </a>
+            });
 
-                        <a href="/courses/${encodeURIComponent(course.id)}/edit">
-                            Edit
-                        </a>
+            // Previous Button
+            previousButton.addEventListener('click', function () {
 
-                        <form
-                            action="/courses/${encodeURIComponent(course.id)}"
-                            method="POST"
-                            class="inline-form"
-                            onsubmit="return confirm('Are you sure you want to delete this record?')"
-                        >
-                            <input
-                                type="hidden"
-                                name="_token"
-                                value="${escapeHTML(csrfToken)}"
-                                autocomplete="off"
-                            >
+                if (currentPage > 1) {
+                    currentPage--;
+                    displayCourses();
+                }
 
-                            <input
-                                type="hidden"
-                                name="_method"
-                                value="DELETE"
-                            >
+            });
 
-                            <button type="submit" class="btn">
-                                Delete
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-            `;
-        }
+            // Next Button
+            nextButton.addEventListener('click', function () {
 
-        // Listen for typing in the search box.
-        searchInput.addEventListener('input', function () {
+                const totalPages = Math.ceil(
+                    filteredRows.length / rowsPerPage
+                );
 
-            // Clear the previous timer.
-            clearTimeout(debounceTimer);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    displayCourses();
+                }
 
-            // Start a new timer.
-            debounceTimer = setTimeout(() => {
+            });
 
-                // Search after the user stops typing.
-                searchCourses(this.value);
-
-            }, 500);
+            // Initial Display
+            displayCourses();
 
         });
-
     </script>
 
 </x-layouts.app>

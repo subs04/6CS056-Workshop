@@ -1,5 +1,5 @@
-<footer class="footer">
+<footer class="w-full border-t border-gray-200 bg-white px-4 py-5 text-center text-sm text-gray-500">
     <p>
-        &copy; {{ date('Y') }} Training Institute Management System
+        &copy; {{ date('Y') }} Training Institute Management System. All rights reserved.
     </p>
 </footer>
